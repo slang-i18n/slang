@@ -28,7 +28,7 @@ import 'package:slang/src/runner/wip.dart';
 import 'package:slang_mcp/src/tools/add_locale.dart';
 import 'package:slang_mcp/src/tools/apply.dart';
 
-const version = '0.1.1';
+const version = '0.2.1';
 const notesKey = '@@notes';
 
 void main(List<String> arguments) async {
@@ -97,6 +97,14 @@ void main(List<String> arguments) async {
     'get-missing-translations',
     description:
         'Gets the translations existing in base locale but not in secondary locales.',
+    inputSchema: ToolInputSchema(
+      properties: {
+        'locale': JsonSchema.string(
+          description:
+              'Optional locale identifier (e.g., en, de, fr-CA) to only get missing translations of this locale',
+        ),
+      },
+    ),
     outputSchema: JsonSchema.object(
       description: '''
 A map where each key is a locale identifier (e.g., "de", "fr-CA")
@@ -105,7 +113,9 @@ The $notesKey entry are just hints and should not be translated''',
     ),
     callback: (args, extra) async {
       return CallToolResult.fromStructuredContent(
-          await getMissingTranslationsMap());
+          await getMissingTranslationsMap(
+        locale: args['locale'] as String?,
+      ));
     },
   );
 
@@ -237,7 +247,9 @@ Future<dynamic> getTranslations({String? locale, String? path}) async {
   return result;
 }
 
-Future<Map<String, dynamic>> getMissingTranslationsMap() async {
+Future<Map<String, dynamic>> getMissingTranslationsMap({
+  String? locale,
+}) async {
   final fileCollection = SlangFileCollectionBuilder.readFromFileSystem(
     verbose: false,
   );
@@ -257,6 +269,11 @@ Future<Map<String, dynamic>> getMissingTranslationsMap() async {
     baseTranslations: baseTranslations,
     translations: translationModelList,
   );
+
+  if (locale != null) {
+    final parsedLocale = I18nLocale.fromString(locale);
+    result.removeWhere((key, value) => key != parsedLocale);
+  }
 
   for (final entry in result.entries) {
     final translations = fileCollection.config.namespaces
@@ -315,7 +332,9 @@ Future<void> _runCli(List<String> arguments) async {
       ));
     },
     'get-missing-translations': () async {
-      return encoder.convert(await getMissingTranslationsMap());
+      return encoder.convert(await getMissingTranslationsMap(
+        locale: arguments.length > 1 ? arguments[1] : null,
+      ));
     },
     'get-wip-translations': () async {
       return encoder.convert(await getWipTranslations());

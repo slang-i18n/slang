@@ -1,3 +1,7 @@
+## 0.2.1
+
+- feat: add optional `locale` parameter to `get-missing-translations`
+
 ## 0.2.0
 
 - feat: change `get-base-translations` to a more general `get-translations`

@@ -74,7 +74,7 @@ claude mcp add --transport stdio slang_mcp -- slang_mcp
 |----------------------------|--------------------------|-------------------------------------------------------------------------------------------|
 | `get-locales`              | -                        | Gets the list of locales in the project                                                   |
 | `get-translations`         | `locale`, `path`         | Gets translations of a locale (defaults to base); `path` scopes to a subset               |
-| `get-missing-translations` | -                        | Gets translations that exist in the base locale but not in secondary locales              |
+| `get-missing-translations` | `locale` (optional)      | Gets translations that exist in the base locale but not in secondary locales              |
 | `get-wip-translations`     | -                        | Gets WIP translations found in source code that should be translated                      |
 | `apply-wip-translations`   | -                        | Applies WIP translations from source code to translation files and regenerates the output |
 | `apply-translations`       | `locale`, `translations` | Adds translations to the actual translation files and regenerates the output              |
