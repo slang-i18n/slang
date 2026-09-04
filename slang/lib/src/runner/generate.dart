@@ -73,7 +73,7 @@ Future<void> generateTranslations({
         formatStopwatch = Stopwatch()..start();
       }
     }
-    await runDartFormat(
+    runDartFormat(
       dir: formatDir,
       width: fileCollection.config.format.width,
     );

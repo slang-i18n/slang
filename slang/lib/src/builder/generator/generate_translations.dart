@@ -259,7 +259,7 @@ void _generateClass(
       buffer.write('\t\t: ');
     }
 
-    buffer.writeln('\$meta = meta ?? TranslationMetadata(');
+    buffer.writeln('_meta = meta ?? TranslationMetadata(');
 
     buffer.writeln(
         '\t\t    locale: ${config.enumName}.${localeData.locale.enumConstant},');
@@ -301,11 +301,7 @@ void _generateClass(
 
     if (config.renderFlatMap) {
       buffer.writeln(' {');
-      if (localeData.fallbackLocale.fallback) {
-        buffer.writeln(
-            '\t\tsuper.\$meta.setFlatMapFunction(\$meta.getTranslation); // copy base translations to super.\$meta');
-      }
-      buffer.writeln('\t\t\$meta.setFlatMapFunction(_flatMapFunction);');
+      buffer.writeln('\t\t_meta.setFlatMapFunction(_flatMapFunction);');
       buffer.writeln('\t}');
     } else {
       buffer.writeln(';');
@@ -314,8 +310,12 @@ void _generateClass(
     buffer.writeln();
     buffer.writeln(
         '\t/// Metadata for the translations of <${localeData.locale.languageTag}>.');
+    // Stored in a library-private field so that [operator[]] always reads
+    // the metadata of this exact class, even when a subclass overrides $meta.
     buffer.writeln(
-        '\t@override final TranslationMetadata<${config.enumName}, ${config.className}> \$meta;');
+        '\tfinal TranslationMetadata<${config.enumName}, ${config.className}> _meta;');
+    buffer.writeln(
+        '\t@override TranslationMetadata<${config.enumName}, ${config.className}> get \$meta => _meta;');
 
     if (config.renderFlatMap) {
       // flat map
@@ -326,11 +326,13 @@ void _generateClass(
         buffer.write('@override ');
       }
 
-      buffer.write(
-          'dynamic operator[](String key) => \$meta.getTranslation(key)');
+      buffer
+          .write('dynamic operator[](String key) => _meta.getTranslation(key)');
 
+      // Chain through the parent class so that a region locale (e.g. de-DE)
+      // falls back to its language locale (de) and then to the base locale.
       if (localeData.fallbackLocale.fallback && !localeData.base) {
-        buffer.writeln(' ?? super.\$meta.getTranslation(key);');
+        buffer.writeln(' ?? super[key];');
       } else {
         buffer.writeln(';');
       }

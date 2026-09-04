@@ -3,11 +3,14 @@ import 'package:slang/src/builder/decoder/json_decoder.dart';
 import 'package:slang/src/builder/generator_facade.dart';
 import 'package:slang/src/builder/model/build_result.dart';
 import 'package:slang/src/builder/model/enums.dart';
+import 'package:slang/src/builder/model/format_config.dart';
 import 'package:slang/src/builder/model/i18n_locale.dart';
 import 'package:slang/src/builder/model/obfuscation_config.dart';
 import 'package:slang/src/builder/model/raw_config.dart';
 import 'package:slang/src/builder/model/translation_map.dart';
 import 'package:slang/src/builder/utils/file_utils.dart';
+import 'package:slang/src/builder/utils/path_utils.dart';
+import 'package:slang/src/runner/utils/format.dart';
 
 import '../util/resources_utils.dart';
 
@@ -38,6 +41,11 @@ void main() {
   generateFallbackBaseLocaleSpecial(buildConfig, fallbackEn, fallbackDe);
   generateFallbackRegion(
     buildConfig,
+    fallbackRegionEn,
+    fallbackRegionDe,
+    fallbackRegionDeDe,
+  );
+  generateFallbackRegionRuntime(
     fallbackRegionEn,
     fallbackRegionDe,
     fallbackRegionDeDe,
@@ -334,6 +342,61 @@ void generateRichText() {
     path: 'main/_expected_rich_text',
     content: result.translations.values.first,
   );
+}
+
+/// Generates an importable (pure Dart) version of the region fallback setup.
+/// The result is executed at runtime in test/runtime/fallback_region_runtime_test.dart
+void generateFallbackRegionRuntime(String en, String de, String deDe) {
+  final result = _generate(
+    rawConfig: RawConfig.defaultConfig.copyWith(
+      flutterIntegration: false,
+      fallbackStrategy: FallbackStrategy.baseLocale,
+      outputFileName: 'translations.g.dart',
+      renderTimestamp: false,
+      format: FormatConfig(
+        enabled: true,
+        width: 80,
+      ),
+    ),
+    baseName: 'translations',
+    translationMap: TranslationMap()
+      ..addTranslations(
+        locale: I18nLocale.fromString('en'),
+        translations: JsonDecoder().decode(en),
+      )
+      ..addTranslations(
+        locale: I18nLocale.fromString('de'),
+        translations: JsonDecoder().decode(de),
+      )
+      ..addTranslations(
+        locale: I18nLocale.fromString('de-DE'),
+        translations: JsonDecoder().decode(deDe),
+      ),
+  );
+
+  _writeRuntime(
+      path: 'fallback_region/translations.g.dart', content: result.main);
+  for (final entry in result.translations.entries) {
+    _writeRuntime(
+      path: BuildResultPaths.localePath(
+        outputPath: 'fallback_region/translations.g.dart',
+        locale: entry.key,
+      ),
+      content: entry.value,
+    );
+  }
+
+  // The generator itself does not format
+  runDartFormat(dir: 'test/runtime/fallback_region', width: 80);
+}
+
+void _writeRuntime({
+  required String path,
+  required String content,
+}) {
+  final finalPath = 'test/runtime/$path';
+  print(' -> $finalPath');
+  FileUtils.writeFile(path: finalPath, content: content);
 }
 
 void _write({

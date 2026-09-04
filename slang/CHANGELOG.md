@@ -1,3 +1,7 @@
+## 4.19.1
+
+- fix: flat map (`t['key']`) of region locales did not fall back to the base locale
+
 ## 4.19.0
 
 - feat: add relative linked translations (`@:.sibling` resolves against the siblings of the current translation)

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:slang/src/utils/log.dart' as log;
 
 /// Formats a given directory by running a separate dart format process.
-Future<void> runDartFormat({
+void runDartFormat({
   required String dir,
   required int? width,
 }) async {
