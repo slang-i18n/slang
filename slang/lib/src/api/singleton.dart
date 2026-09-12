@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:slang/src/api/locale.dart';
 import 'package:slang/src/api/pluralization.dart';
 import 'package:slang/src/api/state.dart';
@@ -72,62 +71,36 @@ extension AppLocaleUtilsExt<E extends BaseAppLocale<E, T>,
     String? scriptCode,
     String? countryCode,
   }) {
-    // match exactly
-    final exactMatch = locales.firstWhereOrNull((supported) =>
-        supported.languageCode == languageCode &&
-        supported.scriptCode == scriptCode &&
-        supported.countryCode == countryCode);
-
-    if (exactMatch != null) {
-      return exactMatch;
-    }
-
-    final candidates = locales.where((supported) {
-      return supported.languageCode == languageCode;
-    });
-
-    if (candidates.length == 1) {
-      // match language code
-      return candidates.first;
-    }
-
-    if (candidates.isEmpty) {
-      // no matching language, try match country code only
-      return locales.firstWhereOrNull((supported) {
-            return supported.countryCode == countryCode;
-          }) ??
-          baseLocale;
-    }
-
-    // Prefer candidates that match the requested script, if any.
-    // e.g. zh-Hant-TW should match zh-Hant instead of zh-Hans
-    if (scriptCode != null) {
-      final scriptMatches = candidates.where((candidate) {
-        return candidate.scriptCode == scriptCode;
-      });
-
-      if (scriptMatches.isNotEmpty) {
-        return scriptMatches.firstWhereOrNull((candidate) {
-              return candidate.countryCode == countryCode;
-            }) ??
-            scriptMatches.first;
+    // Score every supported locale and pick the best one.
+    // Language > script > country > same structure.
+    // On ties, the first locale wins.
+    int score(E supported) {
+      int result = 0;
+      final languageMatch = supported.languageCode == languageCode;
+      if (languageMatch) {
+        result += 4;
       }
+      if (languageMatch &&
+          scriptCode != null &&
+          supported.scriptCode == scriptCode) {
+        // a script is only meaningful within the same language
+        result += 3;
+      }
+      if (countryCode != null && supported.countryCode == countryCode) {
+        result += 2;
+      }
+      if (supported.scriptCode == scriptCode &&
+          supported.countryCode == countryCode) {
+        // same structure, e.g. "en" is better than "en-US" for "en"
+        result += 1;
+      }
+      return result;
     }
 
-    // There is at least a locale with matching language code
-    final fallback = candidates.first;
+    final best = locales.reduce((a, b) => score(b) > score(a) ? b : a);
 
-    if (countryCode == null) {
-      // no country code given
-      return fallback;
-    }
-
-    // there are multiple locales with same language code
-    // e.g. zh-Hans, zh-Hant-HK, zh-Hant-TW
-    return candidates.firstWhereOrNull((candidate) {
-          return candidate.countryCode == countryCode;
-        }) ??
-        fallback;
+    // require at least a language or country match
+    return score(best) >= 2 ? best : baseLocale;
   }
 
   /// Gets supported locales in string format.
