@@ -99,6 +99,21 @@ extension AppLocaleUtilsExt<E extends BaseAppLocale<E, T>,
           baseLocale;
     }
 
+    // Prefer candidates that match the requested script, if any.
+    // e.g. zh-Hant-TW should match zh-Hant instead of zh-Hans
+    if (scriptCode != null) {
+      final scriptMatches = candidates.where((candidate) {
+        return candidate.scriptCode == scriptCode;
+      });
+
+      if (scriptMatches.isNotEmpty) {
+        return scriptMatches.firstWhereOrNull((candidate) {
+              return candidate.countryCode == countryCode;
+            }) ??
+            scriptMatches.first;
+      }
+    }
+
     // There is at least a locale with matching language code
     final fallback = candidates.first;
 

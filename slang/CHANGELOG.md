@@ -1,3 +1,7 @@
+## 4.19.2
+
+- fix: prefer script match when resolving locales (e.g. `zh-Hant-TW` resolved to `zh-Hans` instead of `zh-Hant`)
+
 ## 4.19.1
 
 - fix: flat map (`t['key']`) of region locales did not fall back to the base locale

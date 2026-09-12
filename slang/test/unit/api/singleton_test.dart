@@ -16,6 +16,14 @@ void main() {
   final zhCN = FakeAppLocale(languageCode: 'zh', countryCode: 'CN');
   final zhHK = FakeAppLocale(languageCode: 'zh', countryCode: 'HK');
   final zhTW = FakeAppLocale(languageCode: 'zh', countryCode: 'TW');
+  final zhHans = FakeAppLocale(languageCode: 'zh', scriptCode: 'Hans');
+  final zhHant = FakeAppLocale(languageCode: 'zh', scriptCode: 'Hant');
+  final zhHantTW = FakeAppLocale(
+    languageCode: 'zh',
+    scriptCode: 'Hant',
+    countryCode: 'TW',
+  );
+  final en = FakeAppLocale(languageCode: 'en');
 
   group('parseLocaleParts', () {
     test('should match exactly', () {
@@ -123,6 +131,84 @@ void main() {
       );
     });
 
+    test('should match script when supported locales have no country', () {
+      final utils = AppLocaleUtils(
+        baseLocale: en,
+        locales: [
+          en,
+          zhHans,
+          zhHant,
+        ],
+      );
+
+      expect(
+        utils.parseLocaleParts(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'TW',
+        ),
+        zhHant,
+      );
+      expect(
+        utils.parseLocaleParts(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'HK',
+        ),
+        zhHant,
+      );
+      expect(
+        utils.parseLocaleParts(languageCode: 'zh', scriptCode: 'Hant'),
+        zhHant,
+      );
+      expect(
+        utils.parseLocaleParts(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+          countryCode: 'CN',
+        ),
+        zhHans,
+      );
+    });
+
+    test('should prefer script match over first candidate with country', () {
+      final utils = AppLocaleUtils(
+        baseLocale: en,
+        locales: [
+          en,
+          zhCN,
+          zhHantTW,
+        ],
+      );
+
+      // no HK candidate, but zh-Hant-TW shares the script
+      expect(
+        utils.parseLocaleParts(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'HK',
+        ),
+        zhHantTW,
+      );
+    });
+
+    test('should fall back to first candidate when script is unknown', () {
+      final utils = AppLocaleUtils(
+        baseLocale: en,
+        locales: [
+          en,
+          zhHans,
+          zhHant,
+        ],
+      );
+
+      // no script given, no country match -> first zh candidate
+      expect(
+        utils.parseLocaleParts(languageCode: 'zh', countryCode: 'TW'),
+        zhHans,
+      );
+    });
+
     test('should fallback to base locale', () {
       final utils = AppLocaleUtils(
         baseLocale: esEs,
@@ -146,11 +232,6 @@ void main() {
     final enIN = FakeAppLocale(languageCode: 'en', countryCode: 'IN');
     final enUS = FakeAppLocale(languageCode: 'en', countryCode: 'US');
     final zhMY = FakeAppLocale(languageCode: 'zh', countryCode: 'MY');
-    final zhHantTW = FakeAppLocale(
-      languageCode: 'zh',
-      scriptCode: 'Hant',
-      countryCode: 'TW',
-    );
 
     final utils = AppLocaleUtils(
       baseLocale: zhMY,
@@ -175,6 +256,19 @@ void main() {
 
     test('should honor script and country code', () {
       expect(utils.parse('zh-Hant-TW'), zhHantTW);
+    });
+
+    test('should match script-only locale when country is unsupported', () {
+      final utils = AppLocaleUtils(
+        baseLocale: en,
+        locales: [en, zhHans, zhHant],
+      );
+
+      expect(utils.parse('zh-Hant-TW'), zhHant);
+      expect(utils.parse('zh-Hant-HK'), zhHant);
+      expect(utils.parse('zh-Hant'), zhHant);
+      expect(utils.parse('zh-Hans-CN'), zhHans);
+      expect(utils.parse('zh-TW'), zhHans);
     });
 
     test('should match language only when no country code', () {

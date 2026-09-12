@@ -55,4 +55,56 @@ void main() {
   test('should return base locale for an empty list', () {
     expect(utils.resolveLocaleList([]), en);
   });
+
+  group('script-only supported locales', () {
+    final zhHans = FakeAppLocale(languageCode: 'zh', scriptCode: 'Hans');
+    final zhHant = FakeAppLocale(languageCode: 'zh', scriptCode: 'Hant');
+
+    final utils = AppLocaleUtils(
+      baseLocale: en,
+      locales: [en, zhHans, zhHant],
+    );
+
+    test('should match script when device locale has a country', () {
+      expect(
+        utils.resolveLocaleList([
+          const Locale.fromSubtags(
+            languageCode: 'zh',
+            scriptCode: 'Hant',
+            countryCode: 'TW',
+          ),
+        ]),
+        zhHant,
+      );
+      expect(
+        utils.resolveLocaleList([
+          const Locale.fromSubtags(
+            languageCode: 'zh',
+            scriptCode: 'Hant',
+            countryCode: 'HK',
+          ),
+        ]),
+        zhHant,
+      );
+      expect(
+        utils.resolveLocaleList([
+          const Locale.fromSubtags(
+            languageCode: 'zh',
+            scriptCode: 'Hans',
+            countryCode: 'CN',
+          ),
+        ]),
+        zhHans,
+      );
+    });
+
+    test('should match script without country', () {
+      expect(
+        utils.resolveLocaleList([
+          const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+        ]),
+        zhHant,
+      );
+    });
+  });
 }
