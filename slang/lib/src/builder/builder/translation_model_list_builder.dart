@@ -31,20 +31,20 @@ class TranslationModelListBuilder {
       final hasChildLocales =
           locale.hasChildLocales(translationMap.getLocales());
 
-      final result = TranslationModelBuilder.build(
-        buildConfig: buildConfig,
-        map: rawConfig.namespaces
-            ? namespaces.expand()
-            : ExpandedNamespaceMap(namespaces.values.first),
-        baseData: existingResults[rawConfig.baseLocale],
-        locale: locale,
-      );
-
       final fallbackLocale = TranslationModelBuilder.getFallbackLocale(
         fallbackStrategy: buildConfig.fallbackStrategy,
         locale: locale,
         baseLocale: rawConfig.baseLocale,
         locales: translationMap.getLocales(),
+      );
+
+      final result = TranslationModelBuilder.build(
+        buildConfig: buildConfig,
+        map: rawConfig.namespaces
+            ? namespaces.expand()
+            : ExpandedNamespaceMap(namespaces.values.first),
+        baseData: existingResults[fallbackLocale.locale],
+        locale: locale,
       );
 
       final data = I18nData(

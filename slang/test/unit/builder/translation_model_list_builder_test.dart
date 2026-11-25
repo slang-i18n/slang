@@ -1,4 +1,5 @@
 import 'package:slang/src/builder/builder/translation_model_list_builder.dart';
+import 'package:slang/src/builder/model/enums.dart';
 import 'package:slang/src/builder/model/i18n_locale.dart';
 import 'package:slang/src/builder/model/node.dart';
 import 'package:slang/src/builder/model/raw_config.dart';
@@ -89,5 +90,87 @@ void main() {
     final l3 = (l2['l2'] as ObjectNode).entries;
     expect(l3['l3'], isA<ObjectNode>());
     expect((l3['l3'] as ObjectNode).entries['title'], isA<TextNode>());
+  });
+
+  test('Should fill a region map from its parent locale', () {
+    final result = TranslationModelListBuilder.build(
+      RawConfig.defaultConfig,
+      TranslationMap()
+        ..addTranslations(
+          locale: I18nLocale(language: 'en'),
+          translations: {
+            'games(map, fallback)': {
+              'chess': 'Chess',
+              'checkers': 'Checkers',
+            },
+          },
+        )
+        ..addTranslations(
+          locale: I18nLocale(language: 'de'),
+          translations: {
+            'games(map, fallback)': {
+              'chess': 'Schach',
+              'checkers': 'Dame',
+            },
+          },
+        )
+        ..addTranslations(
+          locale: I18nLocale(language: 'de', country: 'AT'),
+          translations: {
+            'games(map, fallback)': {
+              'chess': 'Schach AT',
+            },
+          },
+        ),
+    );
+
+    final deAt = result.firstWhere(
+      (data) => data.locale == I18nLocale(language: 'de', country: 'AT'),
+    );
+    final games = deAt.root.entries['games'] as ObjectNode;
+    expect((games.entries['chess'] as StringTextNode).content, 'Schach AT');
+    expect((games.entries['checkers'] as StringTextNode).content, 'Dame');
+  });
+
+  test('Should fill a region context from its parent locale', () {
+    final result = TranslationModelListBuilder.build(
+      RawConfig.defaultConfig.copyWith(
+        fallbackStrategy: FallbackStrategy.baseLocale,
+      ),
+      TranslationMap()
+        ..addTranslations(
+          locale: I18nLocale(language: 'en'),
+          translations: {
+            'greet(context=Gender)': {
+              'male': 'Hello Sir',
+              'female': 'Hello Madam',
+            },
+          },
+        )
+        ..addTranslations(
+          locale: I18nLocale(language: 'de'),
+          translations: {
+            'greet(context=Gender)': {
+              'male': 'Hallo Herr',
+              'female': 'Hallo Frau',
+            },
+          },
+        )
+        ..addTranslations(
+          locale: I18nLocale(language: 'de', country: 'AT'),
+          translations: {
+            'greet(context=Gender)': {
+              'male': 'Servus Herr',
+            },
+          },
+        ),
+    );
+
+    final deAt = result.firstWhere(
+      (data) => data.locale == I18nLocale(language: 'de', country: 'AT'),
+    );
+    final greet = deAt.root.entries['greet'] as ContextNode;
+    expect((greet.entries['male'] as StringTextNode).content, 'Servus Herr');
+    expect((greet.entries['female'] as StringTextNode).content, 'Hallo Frau');
   });
 }

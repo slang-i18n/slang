@@ -40,6 +40,8 @@ class TranslationModelBuilder {
   ///
   /// If [baseData] is set and [BuildModelConfig.fallbackStrategy] is [FallbackStrategy.baseLocale],
   /// then the base translations will be added to contexts where the translation is missing.
+  /// [baseData] is the locale this one falls back to: the parent locale of a
+  /// region locale (e.g. "de" for "de-CH") if it exists, otherwise the base locale.
   ///
   /// [handleLinks] can be set false to ignore links and leave them as is
   /// e.g. ${_root.greet(name: name} will be ${_root.greet}
