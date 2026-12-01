@@ -18,6 +18,15 @@ class TranslationModelListBuilder {
   ) {
     final buildConfig = rawConfig.toBuildModelConfig();
 
+    // Region locales (e.g. "de-CH") always fall back to their parent locale
+    // (e.g. "de"), even with [FallbackStrategy.none].
+    final fallbackBuildConfig =
+        rawConfig.fallbackStrategy == FallbackStrategy.none
+            ? rawConfig
+                .copyWith(fallbackStrategy: FallbackStrategy.baseLocale)
+                .toBuildModelConfig()
+            : buildConfig;
+
     final queue = translationMap.getInternalMap().entries.toList();
     queue.sort((a, b) =>
         I18nLocale.generationComparator(a.key, b.key, rawConfig.baseLocale));
@@ -38,8 +47,11 @@ class TranslationModelListBuilder {
         locales: translationMap.getLocales(),
       );
 
+      // Missing entries of partial nodes (e.g. maps with fallback, contexts)
+      // are filled from the fallback locale, i.e. "de" for "de-CH".
       final result = TranslationModelBuilder.build(
-        buildConfig: buildConfig,
+        buildConfig:
+            fallbackLocale.fallback ? fallbackBuildConfig : buildConfig,
         map: rawConfig.namespaces
             ? namespaces.expand()
             : ExpandedNamespaceMap(namespaces.values.first),

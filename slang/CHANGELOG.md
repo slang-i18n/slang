@@ -1,3 +1,8 @@
+## 4.19.3
+
+- fix: region locales (e.g. `de-AT`) fill partial maps with `(map, fallback)` and contexts from their parent locale (e.g. `de`) instead of the base locale (#357)
+- fix: region locales fill partial contexts from their parent locale even with `fallback_strategy: none`
+
 ## 4.19.2
 
 - fix: prefer script match when resolving locales (e.g. `zh-Hant-TW` resolved to `zh-Hans` instead of `zh-Hant`)

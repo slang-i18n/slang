@@ -38,10 +38,11 @@ class TranslationModelBuilder {
   /// The [map] must be of type `Map<String, dynamic>` and all children may of type
   /// `String`, `num`, `List<dynamic>` or `Map<String, dynamic>`.
   ///
-  /// If [baseData] is set and [BuildModelConfig.fallbackStrategy] is [FallbackStrategy.baseLocale],
-  /// then the base translations will be added to contexts where the translation is missing.
   /// [baseData] is the locale this one falls back to: the parent locale of a
   /// region locale (e.g. "de" for "de-CH") if it exists, otherwise the base locale.
+  /// Its translations fill missing entries of maps with the fallback modifier.
+  /// If [BuildModelConfig.fallbackStrategy] is [FallbackStrategy.baseLocale]
+  /// or [FallbackStrategy.baseLocaleEmptyString], they also fill missing context values.
   ///
   /// [handleLinks] can be set false to ignore links and leave them as is
   /// e.g. ${_root.greet(name: name} will be ${_root.greet}
