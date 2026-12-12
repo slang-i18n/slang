@@ -189,6 +189,23 @@ final Map<String, _Resolvers> _resolverMap = {
     cardinal: (n, {few, many, one, other, two, zero}) => other!,
     ordinal: (n, {few, many, one, other, two, zero}) => other!,
   ),
+  // Dutch
+  'nl': _Resolvers(
+    cardinal: (n, {zero, one, two, few, many, other}) {
+      final i = n.toInt();
+      final v = i == n ? 0 : n.toString().split('.')[1].length;
+      if (n == 0) {
+        return zero ?? other!;
+      }
+      if (i == 1 && v == 0) {
+        return one ?? other!;
+      }
+      return other!;
+    },
+    ordinal: (n, {zero, one, two, few, many, other}) {
+      return other!;
+    },
+  ),
   // Polish
   'pl': _Resolvers(
     cardinal: (n, {zero, one, two, few, many, other}) {

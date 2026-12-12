@@ -59,4 +59,25 @@ void main() {
       }
     });
   });
+
+  group('Dutch plural resolver', () {
+    final cardinal = PluralResolvers.cardinal('nl');
+    final ordinal = PluralResolvers.ordinal('nl');
+
+    String resolveCardinal(num n) => cardinal(n, one: 'one', other: 'other');
+
+    test('selects cardinal forms according to CLDR', () {
+      expect(resolveCardinal(0), 'other');
+      expect(resolveCardinal(1), 'one');
+      expect(resolveCardinal(1.5), 'other');
+      expect(resolveCardinal(2), 'other');
+      expect(resolveCardinal(100), 'other');
+    });
+
+    test('always selects other for ordinals', () {
+      for (final n in [0, 1, 2, 3, 10, 21]) {
+        expect(ordinal(n, one: 'one', other: 'other'), 'other');
+      }
+    });
+  });
 }
