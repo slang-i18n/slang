@@ -1,3 +1,8 @@
+## 4.19.4
+
+- feat: add Dutch plural resolver (#358)
+- fix: `slang wip apply` skipped invocations sharing a line with a previous one
+
 ## 4.19.3
 
 - fix: region locales (e.g. `de-AT`) fill partial maps with `(map, fallback)` and contexts from their parent locale (e.g. `de`) instead of the base locale (#357)
