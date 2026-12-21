@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:mcp_dart/mcp_dart.dart';
 
@@ -37,6 +39,17 @@ void main(List<String> arguments) async {
     return;
   }
 
+  // With the stdio transport, stdout is reserved for JSON-RPC messages.
+  // Redirect all prints (including those of slang itself) to stderr.
+  await runZoned(
+    _runServer,
+    zoneSpecification: ZoneSpecification(
+      print: (self, parent, zone, line) => stderr.writeln(line),
+    ),
+  );
+}
+
+Future<void> _runServer() async {
   final server = McpServer(
     Implementation(
       name: 'slang-mcp-server',

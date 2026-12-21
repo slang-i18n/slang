@@ -1,3 +1,7 @@
+## 0.2.2
+
+- fix: log messages were written to stdout, corrupting the MCP stdio stream (#365)
+
 ## 0.2.1
 
 - feat: add optional `locale` parameter to `get-missing-translations`
