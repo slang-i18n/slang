@@ -19,7 +19,7 @@ jobs:
       image: ghcr.io/cirruslabs/flutter:${{ env.FLUTTER_VERSION_NEWEST }}
 
     steps:
-      - uses: https://codeberg.org/Tienisto/checkout@v0.1.0
+      - uses: https://codeberg.org/Tienisto/checkout@v0.2.0
 
       - name: Dependencies (flutter)
         working-directory: slang_flutter
@@ -55,7 +55,7 @@ jobs:
       image: ghcr.io/cirruslabs/flutter:${{ env.FLUTTER_VERSION_OLDEST }}
 
     steps:
-      - uses: https://codeberg.org/Tienisto/checkout@v0.1.0
+      - uses: https://codeberg.org/Tienisto/checkout@v0.2.0
 
       - name: Dependencies (flutter)
         working-directory: slang_flutter
@@ -72,3 +72,32 @@ jobs:
       - name: Test (core)
         working-directory: slang
         run: dart test
+
+  check_mcp_version:
+    name: Check slang_mcp version
+    runs-on: self-hosted
+
+    container:
+      image: buildpack-deps:trixie-scm # small image with bash and git
+
+    steps:
+      - uses: https://codeberg.org/Tienisto/checkout@v0.2.0
+
+      - name: Compare version in main.dart with pubspec.yaml
+        working-directory: slang_mcp
+        run: |
+          PUBSPEC_VERSION=$(sed -nE "s/^version: *([^ #]+).*/\1/p" pubspec.yaml)
+          DART_VERSION=$(sed -nE "s/^const version = '([^']+)';.*/\1/p" lib/src/main.dart)
+
+          echo "pubspec.yaml: $PUBSPEC_VERSION"
+          echo "main.dart:    $DART_VERSION"
+
+          if [ -z "$PUBSPEC_VERSION" ] || [ -z "$DART_VERSION" ]; then
+            echo "Error: Could not find the version in pubspec.yaml or lib/src/main.dart"
+            exit 1
+          fi
+
+          if [ "$PUBSPEC_VERSION" != "$DART_VERSION" ]; then
+            echo "Error: Version mismatch between pubspec.yaml and lib/src/main.dart"
+            exit 1
+          fi
