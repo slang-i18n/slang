@@ -30,7 +30,7 @@ import 'package:slang/src/runner/wip.dart';
 import 'package:slang_mcp/src/tools/add_locale.dart';
 import 'package:slang_mcp/src/tools/apply.dart';
 
-const version = '0.2.1';
+const version = '0.2.2';
 const notesKey = '@@notes';
 
 void main(List<String> arguments) async {
